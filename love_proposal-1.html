@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
+<title>💌 For My Love</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400;1,600&family=Dancing+Script:wght@600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
+
+<!-- 🎵 ADD YOUR SONG: place .mp3 next to this file, update src below -->
+<audio id="bgMusic" loop><source src="https://cdn.pixabay.com/audio/2022/08/04/audio_2dde668d05.mp3" type="audio/mpeg"/></audio>
+
+<style>
+/* ── Reset ── */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+
+/* ── Palette: Deep Navy + Sky Blue + Soft Pink ── */
+:root{
+  --navy:   #030C16;
+  --navy2:  #071626;
+  --card:   rgba(5,18,35,0.85);
+  --sky:    #5BC8F5;
+  --skyg:   #00B4E0;
+  --pink:   #F87BAC;
+  --pinkg:  #F0336A;
+  --pale:   #FFE4F0;
+  --txt:    #EDF6FF;
+  --sub:    #7BB8CC;
+  --mute:   #3C6275;
+  --border: rgba(91,200,245,0.15);
+  --bordp:  rgba(248,123,172,0.12);
+}
+
+html,body{
+  min-height:100%;
+  background:linear-gradient(160deg,#020C18 0%,#030F1F 55%,#0A0118 100%);
+  font-family:'Inter',sans-serif;
+  color:var(--txt);
+  overflow-x:hidden;
+}
+
+/* ── Canvas bg ── */
+#cv{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.85;}
+
+/* ── Aurora blobs ── */
+.au{position:fixed;border-radius:50%;pointer-events:none;z-index:1;filter:blur(110px);animation:au 14s ease-in-out infinite alternate;}
+.au1{width:500px;height:320px;background:rgba(0,180,224,.06);top:-120px;left:-160px;}
+.au2{width:420px;height:320px;background:rgba(240,51,106,.05);bottom:-100px;right:-140px;animation-delay:6s;}
+@keyframes au{from{transform:translate(0,0);}to{transform:translate(35px,22px);}}
+
+/* ── App shell ── */
+#app{position:relative;z-index:10;}
+
+/* ── SCREENS ── */
+.sc{
+  display:none;
+  min-height:100vh;
+  flex-direction:column;
+  align-items:center;
+  padding:24px 16px 40px;
+  animation:fadeUp .55s cubic-bezier(.4,0,.2,1) forwards;
+}
+.sc.on{display:flex;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:translateY(0);}}
+
+/* ── Card / Glass ── */
+.card{
+  background:var(--card);
+  backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border-radius:24px;
+  border:1px solid var(--border);
+  box-shadow:0 0 0 1px var(--bordp),0 12px 60px rgba(0,0,0,.6),
+             inset 0 1px 0 rgba(255,255,255,.05);
+  padding:32px 26px;
+  width:100%;max-width:440px;
+  position:relative;overflow:hidden;
+}
+/* shimmer top line */
+.card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--skyg),var(--pink),var(--skyg),transparent);
+  background-size:200%;animation:sh 3.5s linear infinite;
+}
+@keyframes sh{from{background-position:200%;}to{background-position:-200%;}}
+
+/* ── Typography ── */
+.t-script{
+  font-family:'Dancing Script',cursive;font-weight:700;
+  font-size:clamp(32px,9vw,52px);line-height:1.15;
+  text-align:center;
+  background:linear-gradient(135deg,var(--sky),var(--pink),var(--skyg),var(--pinkg),var(--sky));
+  background-size:300%;
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  animation:titleFlow 6s linear infinite;
+  filter:drop-shadow(0 0 20px rgba(0,180,224,.3));
+}
+@keyframes titleFlow{from{background-position:300%;}to{background-position:-300%;}}
+
+.t-serif{
+  font-family:'Lora',serif;font-size:clamp(20px,5.5vw,30px);font-style:italic;
+  color:var(--sky);text-align:center;line-height:1.35;
+  text-shadow:0 0 22px rgba(91,200,245,.3);
+}
+.t-label{
+  font-family:'Lora',serif;font-style:italic;font-size:13px;
+  color:var(--sub);text-align:center;letter-spacing:2px;margin-top:5px;
+}
+.t-body{
+  font-family:'Lora',serif;font-size:16px;line-height:1.95;
+  color:var(--txt);text-align:center;
+}
+.t-small{font-family:'Inter',sans-serif;font-size:13px;color:var(--sub);line-height:1.6;}
+.name-sky{font-family:'Dancing Script',cursive;font-size:22px;font-weight:700;
+  color:var(--skyg);text-shadow:0 0 14px rgba(0,180,224,.4);}
+.name-pink{font-family:'Dancing Script',cursive;font-size:22px;font-weight:700;
+  color:var(--pink);text-shadow:0 0 14px rgba(248,123,172,.4);}
+
+/* ── Letter box ── */
+.lbox{
+  background:linear-gradient(135deg,rgba(0,180,224,.04),rgba(240,51,106,.04));
+  border:1px solid rgba(91,200,245,.1);border-radius:18px;
+  padding:22px 20px;margin:14px 0;position:relative;
+  font-family:'Lora',serif;font-style:italic;
+  font-size:15.5px;line-height:1.95;color:var(--txt);text-align:center;
+}
+.lbox::before{
+  content:'"';position:absolute;top:-6px;left:14px;
+  font-size:50px;color:rgba(91,200,245,.12);
+  font-family:'Lora',serif;line-height:1;
+}
+
+/* ── Buttons ── */
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  width:100%;padding:16px 22px;border:none;border-radius:50px;cursor:pointer;
+  font-family:'Lora',serif;font-size:17px;font-weight:600;font-style:italic;
+  letter-spacing:.2px;
+  transition:transform .22s cubic-bezier(.34,1.56,.64,1),box-shadow .22s;
+  position:relative;overflow:hidden;
+}
+.btn::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.18)50%,transparent 70%);
+  transform:translateX(-120%);transition:transform .45s;
+}
+.btn:hover::after{transform:translateX(120%);}
+.btn:active{transform:scale(.95)!important;}
+
+.b-sky{background:linear-gradient(135deg,#00B4E0,#3AAFDA,#006FA6);color:#fff;
+  box-shadow:0 6px 28px rgba(0,180,224,.32);margin-bottom:10px;}
+.b-sky:hover{transform:translateY(-3px)scale(1.02);box-shadow:0 12px 40px rgba(0,180,224,.48);}
+
+.b-yes{background:linear-gradient(135deg,#F87BAC,#F0336A,#A80040);color:#fff;
+  box-shadow:0 6px 28px rgba(240,51,106,.36);margin-bottom:10px;}
+.b-yes:hover{transform:translateY(-3px)scale(1.02);box-shadow:0 12px 40px rgba(240,51,106,.52);}
+
+.b-no{background:rgba(255,255,255,.04);color:var(--mute);
+  border:1px solid rgba(91,200,245,.1);font-size:15px;padding:13px 20px;margin-top:4px;}
+.b-no:hover{background:rgba(91,200,245,.07);color:var(--sub);}
+
+.b-next{background:linear-gradient(135deg,var(--skyg),var(--pinkg));color:#fff;
+  box-shadow:0 6px 26px rgba(58,175,218,.3);margin-top:18px;}
+.b-next:hover{transform:translateY(-2px);box-shadow:0 10px 34px rgba(58,175,218,.46);}
+
+.b-wa{background:linear-gradient(135deg,#25D366,#128C7E);color:#fff;
+  box-shadow:0 6px 26px rgba(37,211,102,.36);font-size:18px;padding:17px;}
+.b-wa:hover{transform:translateY(-3px);box-shadow:0 12px 38px rgba(37,211,102,.5);}
+
+/* ── Music bar ── */
+#mbar{
+  position:fixed;top:14px;right:14px;z-index:999;
+  background:rgba(3,12,22,.8);backdrop-filter:blur(16px);
+  border:1px solid var(--border);border-radius:50px;
+  padding:8px 14px;display:flex;align-items:center;gap:7px;cursor:pointer;
+  font-family:'Inter',sans-serif;font-size:11.5px;color:var(--sub);
+  transition:all .25s;box-shadow:0 4px 20px rgba(0,0,0,.4);
+}
+#mbar:hover{background:rgba(0,180,224,.1);color:var(--sky);}
+.mbars{display:flex;gap:3px;align-items:flex-end;height:14px;}
+.mbars span{width:3px;background:var(--skyg);border-radius:2px;
+  animation:bd 1s ease-in-out infinite;}
+.mbars span:nth-child(2){animation-delay:.15s;}
+.mbars span:nth-child(3){animation-delay:.3s;}
+.mbars span:nth-child(4){animation-delay:.1s;}
+@keyframes bd{0%,100%{height:4px;}50%{height:14px;}}
+#mbar.off .mbars span{animation-play-state:paused;height:4px!important;}
+
+/* ── Sparkle row ── */
+.sr{display:flex;justify-content:center;gap:8px;margin-bottom:16px;}
+.sr span{font-size:17px;animation:sp 2.3s ease-in-out infinite;}
+.sr span:nth-child(2){animation-delay:.2s;}.sr span:nth-child(3){animation-delay:.4s;}
+.sr span:nth-child(4){animation-delay:.6s;}.sr span:nth-child(5){animation-delay:.8s;}
+@keyframes sp{0%,100%{opacity:.3;transform:scale(.85);}50%{opacity:1;transform:scale(1.3);}}
+
+/* ── Flower row ── */
+.fr{font-size:20px;text-align:center;letter-spacing:5px;
+  animation:fy 3.5s ease-in-out infinite;}
+@keyframes fy{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
+
+/* ── Divider ── */
+.div{display:flex;align-items:center;gap:12px;margin:16px 0;}
+.div::before,.div::after{content:'';flex:1;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(91,200,245,.2),rgba(248,123,172,.2),transparent);}
+
+/* ── Pulse ── */
+.pulse{display:block;text-align:center;animation:hb 1.4s ease-in-out infinite;}
+@keyframes hb{0%,100%{transform:scale(1);}50%{transform:scale(1.14);}}
+
+/* ── Names pill ── */
+.npill{display:flex;align-items:center;justify-content:center;gap:10px;
+  background:linear-gradient(135deg,rgba(0,180,224,.07),rgba(240,51,106,.07));
+  border:1px solid rgba(91,200,245,.18);border-radius:50px;
+  padding:13px 22px;margin:14px 0;}
+
+/* ── Progress ── */
+.pb{width:100%;height:3.5px;background:rgba(255,255,255,.07);
+  border-radius:4px;overflow:hidden;margin-bottom:20px;}
+.pf{height:100%;border-radius:4px;
+  background:linear-gradient(90deg,var(--skyg),var(--pink),var(--skyg));
+  background-size:200%;animation:sh 2s linear infinite;
+  transition:width .5s cubic-bezier(.34,1.56,.64,1);}
+.sdots{display:flex;gap:7px;justify-content:center;margin-bottom:18px;}
+.dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.1);transition:all .38s;}
+.dot.done{background:var(--pink);box-shadow:0 0 7px var(--pink);}
+.dot.act{background:var(--skyg);transform:scale(1.55);box-shadow:0 0 10px var(--skyg);}
+
+/* ── Textarea input ── */
+.inp{
+  width:100%;background:rgba(0,40,65,.45);
+  border:1px solid rgba(91,200,245,.18);border-radius:16px;
+  color:var(--txt);font-family:'Lora',serif;font-style:italic;
+  font-size:16px;padding:16px 18px;resize:none;outline:none;
+  transition:border-color .3s,box-shadow .3s;line-height:1.7;min-height:100px;
+}
+.inp:focus{border-color:var(--skyg);
+  box-shadow:0 0 22px rgba(0,180,224,.16),0 0 0 1px rgba(0,180,224,.1);}
+.inp::placeholder{color:rgba(70,150,190,.38);font-style:italic;}
+
+/* ── Q number badge ── */
+.qbadge{
+  display:inline-block;font-family:'Inter',sans-serif;font-size:11px;font-weight:600;
+  background:linear-gradient(135deg,var(--skyg),var(--pinkg));
+  color:#fff;border-radius:20px;padding:3px 12px;margin-bottom:10px;
+  letter-spacing:1px;text-transform:uppercase;
+}
+
+/* ── No screen ── */
+.cry{font-size:68px;display:block;text-align:center;
+  animation:cry 1.1s ease-in-out infinite;}
+@keyframes cry{0%,100%{transform:scale(1)rotate(-3deg);}50%{transform:scale(1.1)rotate(3deg);}}
+
+/* ── Final images ── */
+.imgrow{display:flex;gap:12px;margin:16px 0;width:100%;}
+.imgrow img{
+  flex:1;min-width:0;height:170px;object-fit:cover;
+  border-radius:18px;
+  border:2px solid rgba(91,200,245,.25);
+  box-shadow:0 0 40px rgba(0,180,224,.16),0 0 20px rgba(248,123,172,.1);
+  transition:transform .3s;
+}
+.imgrow img:hover{transform:scale(1.03);}
+.imgrow img.pink-border{border-color:rgba(248,123,172,.3);}
+
+/* ── Answer summary ── */
+.asum{background:linear-gradient(135deg,rgba(0,180,224,.05),rgba(240,51,106,.04));
+  border-radius:18px;border:1px solid rgba(91,200,245,.12);padding:16px;margin:12px 0;}
+.ar{display:flex;align-items:flex-start;gap:10px;margin-bottom:9px;
+  padding-bottom:9px;border-bottom:1px solid rgba(91,200,245,.07);}
+.ar:last-child{margin-bottom:0;border-bottom:none;padding-bottom:0;}
+.aq{font-family:'Lora',serif;font-style:italic;font-size:13px;color:var(--sub);flex:1.3;}
+.aa{font-family:'Lora',serif;font-size:13.5px;color:var(--pale);flex:2;}
+
+/* ── Confetti ── */
+.cp{position:fixed;pointer-events:none;z-index:200;animation:cf linear forwards;}
+@keyframes cf{0%{transform:translateY(-30px)rotate(0deg);opacity:1;}
+              100%{transform:translateY(110vh)rotate(760deg);opacity:0;}}
+
+/* ── Mobile ── */
+@media(max-width:400px){
+  .card{padding:24px 16px;}
+  .btn{font-size:15.5px;padding:14px 18px;}
+  .imgrow img{height:140px;}
+}
+</style>
+</head>
+<body>
+
+<!-- aurora -->
+<div class="au au1"></div><div class="au au2"></div>
+<canvas id="cv"></canvas>
+
+<!-- music bar -->
+<div id="mbar" onclick="toggleMusic()">
+  <div class="mbars">
+    <span style="height:8px;"></span><span></span><span></span><span></span>
+  </div>
+  <span id="mlbl">♪ Playing</span>
+</div>
+
+<div id="app">
+
+<!-- ══════════════════════════════════
+     S0 — WELCOME  (scrollable)
+══════════════════════════════════ -->
+<div class="sc on" id="s0">
+  <div class="card" style="text-align:center;">
+    <div class="sr"><span>✨</span><span>🌸</span><span>💓</span><span>🌺</span><span>✨</span></div>
+
+    <span class="pulse" style="font-size:74px;display:block;margin:6px 0;
+      filter:drop-shadow(0 0 34px rgba(0,180,224,.55));">💌</span>
+
+    <div class="t-script" style="margin:12px 0;">For My Angel</div>
+    <div class="t-label">— a message from the deepest corner of my heart —</div>
+
+    <div class="div"><span style="font-size:15px;">💓</span></div>
+
+    <div class="lbox">
+      My dearest <span class="name-pink">Angel</span>,<br/><br/>
+      I've been holding these words inside for a very long time.
+      Today I'm finally brave enough to let them go — because you
+      deserve every single one of them.<br/><br/>
+      Please read this slowly. Let every word reach you.<br/><br/>
+      — <span class="name-sky">Your Confused Owner</span> 🌊
+    </div>
+
+    <div class="fr" style="margin:16px 0;">🌸 🌺 🌷 🌹 🌼</div>
+
+    <div style="background:rgba(91,200,245,.06);border:1px solid rgba(91,200,245,.14);
+      border-radius:16px;padding:16px 14px;margin-bottom:18px;">
+      <div class="t-small" style="color:var(--txt);font-size:14px;line-height:1.8;">
+        Inside this letter you'll find<br/>
+        <span style="color:var(--skyg);">💓 a love letter</span> &nbsp;·&nbsp;
+        <span style="color:var(--pink);">🌸 5 questions</span><br/>
+        <span style="color:var(--pale);">💍 one final question</span> &nbsp;·&nbsp;
+        <span style="color:var(--skyg);">💌 a message for him</span>
+      </div>
+    </div>
+
+    <button class="btn b-sky" onclick="goTo('s1')">Open This Letter 💌</button>
+
+    <div class="t-label" style="margin-top:12px;font-size:12px;">
+      scroll down if button isn't visible · tap to begin 🌸
+    </div>
+    <div style="height:20px;"></div><!-- bottom breathing room -->
+  </div>
+</div>
+
+<!-- ══ S1 — LOVE LETTER ══ -->
+<div class="sc" id="s1">
+  <div class="card" style="text-align:center;">
+    <div class="sr"><span>🌹</span><span>💓</span><span>💖</span><span>💓</span><span>🌹</span></div>
+    <div class="npill">
+      <span class="name-sky" style="font-size:19px;">Confused Owner</span>
+      <span style="font-size:22px;">💕</span>
+      <span class="name-pink" style="font-size:19px;">Angel</span>
+    </div>
+    <div class="div"><span style="font-size:12px;color:var(--mute);font-family:'Lora',serif;font-style:italic;">forever</span></div>
+    <div class="t-body lbox">
+      Ever since you walked into my life — everything changed.<br/><br/>
+      The colours got brighter. The silence felt warmer.
+      My heart, which was always a little lost,
+      finally found something to beat <em>for</em>.<br/><br/>
+      You are gentle where I am loud. Certain where I am confused.
+      Patient where I am restless. In every way that I am broken,
+      you are the piece that makes me whole.<br/><br/>
+      I stopped waiting for the perfect words — because
+      the only truly perfect thing I have ever known is
+      <strong style="color:var(--skyg);">you</strong>.<br/><br/>
+      So here it is. My heart. Open. Yours to keep.<br/><br/>
+      — <span class="name-sky">Your forever-confused,<br/>always-in-love Owner</span> 💌
+    </div>
+    <div class="fr" style="margin:14px 0;">🌸 🌺 🌷 🌹 🌻</div>
+    <button class="btn b-yes" onclick="goTo('s2')">Continue Reading 💕</button>
+  </div>
+</div>
+
+<!-- ══ S2 — FIRST QUESTION: LIVE TOGETHER ══ -->
+<div class="sc" id="s2">
+  <div class="card" style="text-align:center;">
+    <div class="sr"><span>🏠</span><span>💓</span><span>🌸</span><span>💓</span><span>🏠</span></div>
+    <span class="pulse" style="font-size:58px;display:block;margin:10px 0;
+      filter:drop-shadow(0 0 26px rgba(0,180,224,.45));">🏡</span>
+    <div class="qbadge">Before We Begin</div>
+    <div class="t-serif" style="margin:10px 0 6px;">One Simple Question</div>
+    <div class="t-label" style="margin-bottom:18px;">— be honest, I can take it —</div>
+    <div class="lbox" style="font-size:18px;padding:24px 20px;">
+      <span style="font-size:30px;">🌹</span><br/><br/>
+      <strong>Do you want to live with me?</strong><br/>
+      <span style="font-size:13.5px;color:var(--sub);">
+        share mornings, chai, sunsets, and everything in between
+      </span>
+    </div>
+    <div style="height:14px;"></div>
+    <button class="btn b-yes" onclick="answerLive(true)">Yes, I want to live with you 🏡💕</button>
+    <button class="btn b-no" onclick="answerLive(false)">No, not right now 🙈</button>
+  </div>
+</div>
+
+<!-- ══ S_NO — SWEET "NO" RESPONSE ══ -->
+<div class="sc" id="s_no">
+  <div class="card" style="text-align:center;">
+    <span class="cry">💓</span>
+    <div class="t-serif" style="margin:16px 0 6px;color:var(--skyg);">That's Okay, Angel.</div>
+    <div class="t-label" style="margin-bottom:16px;">— my love has absolutely no conditions —</div>
+    <div class="t-body lbox" style="font-size:15px;padding:24px 20px;">
+      You don't have to say yes to anything right now.<br/><br/>
+      Some feelings take time — and I will always, always respect yours.
+      Every second. Every season. Every silence.<br/><br/>
+      Whatever you decide —
+      <strong style="color:var(--skyg);">I will still be here.</strong>
+      Not because I expect anything in return, but because
+      loving you, even quietly, even from a distance,
+      is the most beautiful thing I have ever known.<br/><br/>
+      <em style="color:var(--pale);font-size:15px;line-height:2.1;">
+        "Even if you choose a different sky,<br/>
+        I'll still be the star that watches over yours. 🌟"
+      </em><br/><br/>
+      — <span class="name-sky">Your Confused Owner</span>,<br/>
+      <span style="font-size:13px;color:var(--mute);">who loves you regardless. always. 💓</span>
+    </div>
+    <div class="fr" style="margin:14px 0;">🌸 💓 🌷 💓 🌸</div>
+    <button class="btn b-sky" id="noBackBtn">Go Back &amp; Reconsider? 🥺💕</button>
+    <div style="margin-top:10px;" class="t-label">(no pressure at all — really 💓)</div>
+  </div>
+</div>
+
+<!-- ══ S3 — 5 LOVE QUESTIONS ══ -->
+<div class="sc" id="s3">
+  <div class="card">
+    <div class="pb"><div class="pf" id="prog" style="width:20%;"></div></div>
+    <div class="sdots" id="dotbox"></div>
+    <div style="text-align:center;margin-bottom:12px;">
+      <span id="qh" style="font-size:46px;display:block;margin-bottom:10px;
+        filter:drop-shadow(0 0 18px rgba(0,180,224,.4));animation:hb 1.4s ease-in-out infinite;">💭</span>
+      <div class="qbadge" id="qnum">Question 1 of 5</div>
+      <div class="t-serif" id="qt" style="margin:10px 0;font-size:clamp(18px,5vw,26px);"></div>
+      <div class="t-label" id="qs" style="margin-bottom:10px;"></div>
+      <div style="font-family:'Lora',serif;font-style:italic;font-size:15px;
+        color:var(--sub);margin-bottom:14px;line-height:1.7;" id="qb"></div>
+    </div>
+    <textarea class="inp" id="qi" placeholder="Write your heart out here..." rows="4"></textarea>
+    <button class="btn b-next" onclick="nextQ()">Save &amp; Next 💕</button>
+  </div>
+</div>
+
+<!-- ══ S8 — FINAL QUESTION ══ -->
+<div class="sc" id="s8">
+  <div class="card" style="text-align:center;">
+    <div class="sr"><span>💍</span><span>💓</span><span>✨</span><span>💓</span><span>💍</span></div>
+    <span class="pulse" style="font-size:68px;display:block;margin:10px 0;
+      filter:drop-shadow(0 0 32px rgba(240,51,106,.55));">💍</span>
+    <div class="t-script" style="font-size:clamp(22px,7vw,38px);margin:8px 0;">
+      The Last Question
+    </div>
+    <div class="t-label" style="margin-bottom:18px;">— the most important one —</div>
+    <div class="t-body lbox" style="font-size:17px;padding:24px 20px;">
+      After every feeling, every letter,<br/>
+      every quiet wish I made in the dark —<br/><br/>
+      <strong style="font-size:21px;color:var(--pale);line-height:1.6;">
+        Will you accept my love<br/>and be mine forever? 💍
+      </strong><br/><br/>
+      <span style="font-size:13px;color:var(--mute);">
+        This is it. The real, final, forever question.
+      </span>
+    </div>
+    <div class="fr" style="margin:14px 0;">🌹 💓 💕 💓 🌹</div>
+    <button class="btn b-yes" style="font-size:18.5px;padding:19px;" onclick="finalYes()">
+      Yes! I accept your love forever 💖
+    </button>
+    <button class="btn b-no" style="margin-top:6px;" onclick="finalNoClick()">
+      I need more time... 🙈
+    </button>
+  </div>
+</div>
+
+<!-- ══ S9 — FOREVER PAGE ══ -->
+<div class="sc" id="s9">
+  <div class="card" style="text-align:center;">
+    <div class="sr"><span>🎊</span><span>💓</span><span>💍</span><span>💖</span><span>🎊</span></div>
+    <div class="t-script" style="font-size:clamp(26px,8vw,44px);">She Said YES! 🎉</div>
+    <div class="t-label" style="margin-bottom:14px;">— forever begins right now —</div>
+
+    <!-- TWO IMAGES side by side -->
+    <div class="imgrow">
+      <img id="img1" src="https://i.ibb.co/r241cSns/IMG-20260112-153336.jpg" alt="Us 💕"
+        onerror="this.src='';this.style.background='rgba(0,180,224,.1)';this.alt='💑'"/>
+      <img id="img2" src="https://i.ibb.co/BHhWsGTN/IMG-20260115-WA0014.jpg" alt="Us 💕" class="pink-border"
+        onerror="this.src='';this.style.background='rgba(240,51,106,.1)';this.alt='💕'"/>
+    </div>
+
+    <div class="npill">
+      <span class="name-sky">Confused Owner</span>
+      <span style="font-size:22px;margin:0 6px;">💓</span>
+      <span class="name-pink">Angel</span>
+    </div>
+    <div class="t-label" style="margin-bottom:14px;">together · forever · always</div>
+
+    <!-- Her answers summary -->
+    <div class="asum" id="sumbox"></div>
+
+    <div class="div" style="margin:18px 0;"><span>🌹</span></div>
+
+    <!-- WhatsApp button -->
+    <button class="btn b-wa" onclick="sendWA()">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="flex-shrink:0;">
+        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
+      </svg>
+      Send Love on WhatsApp 💌
+    </button>
+    <div class="t-label" style="margin-top:18px;font-size:11.5px;">
+      🌸 Thank you for saying yes. This moment is forever. 🌸
+    </div>
+    <div style="height:20px;"></div>
+  </div>
+</div>
+
+</div><!-- /app -->
+
+<!--
+═══════════════════════════════════════════
+  SETUP CHECKLIST:
+  1. BOT_TOKEN → your Telegram bot token
+  2. CHAT_ID   → your Telegram chat ID
+  3. WA_NUMBER → her WhatsApp (e.g. 919876543210)
+  4. img1 src  → YOUR_IMAGE_1_URL
+  5. img2 src  → YOUR_IMAGE_2_URL
+  6. Music     → place .mp3 next to this file,
+                 change src="YOUR_SONG.mp3"
+═══════════════════════════════════════════
+-->
+<script>
+/* ════ CONFIG ════ */
+const CFG = {
+  BOT  : '8285704873:AAFJ0ocL26EXTI5qtJsZAz6EAe8xC9oCbAo',
+  CHAT : '7078721018',
+  WA   : '919581746810',
+};
+
+/* ════ STATE ════ */
+const ans = {};
+let curQ  = 0;
+
+/* ════ QUESTIONS — premium, thoughtful ════ */
+const QS = [
+  {
+    e:'💭', num:'Question 1 of 5',
+    t:'A Memory I Hold Close',
+    s:'— tell me about a moment you never want to forget —',
+    b:'What is your favourite memory of us together?',
+    p:'That one moment when...',
+  },
+  {
+    e:'🌙', num:'Question 2 of 5',
+    t:'Your Honest Thoughts',
+    s:'— 3am thoughts are always the truest —',
+    b:'What do you think about when you think of me?',
+    p:'Honestly, when I think of you...',
+  },
+  {
+    e:'🌸', num:'Question 3 of 5',
+    t:'What You Feel',
+    s:'— let your heart speak, no filters —',
+    b:'How do I make you feel — describe it in your own words?',
+    p:"When I'm around you, I feel...",
+  },
+  {
+    e:'🔮', num:'Question 4 of 5',
+    t:'The Future I Dream Of',
+    s:'— close your eyes and imagine it with me —',
+    b:'Where do you see us five years from now?',
+    p:'I imagine us...',
+  },
+  {
+    e:'✨', num:'Question 5 of 5',
+    t:'Something You Never Said',
+    s:'— the most precious one —',
+    b:"Is there anything you've always wanted to tell me but never did?",
+    p:"Something I've kept inside...",
+  },
+];
+
+/* ════ MUSIC ════ */
+const music  = document.getElementById('bgMusic');
+const mbar   = document.getElementById('mbar');
+const mlbl   = document.getElementById('mlbl');
+let   playing = false;
+
+function startMusic(){
+  music.volume = 0.4;
+  music.play().then(()=>{ playing=true; syncMusicUI(); }).catch(()=>{});
+}
+function toggleMusic(){
+  playing ? music.pause() : music.play();
+  playing = !playing;
+  syncMusicUI();
+}
+function syncMusicUI(){
+  mbar.classList.toggle('off', !playing);
+  mlbl.textContent = playing ? '♪ Playing' : '♪ Paused';
+}
+document.body.addEventListener('touchstart', ()=>{ if(!playing) startMusic(); }, {once:true});
+document.body.addEventListener('click',      ()=>{ if(!playing) startMusic(); }, {once:true});
+
+/* ════ NAVIGATION ════ */
+function goTo(id){
+  document.querySelectorAll('.sc').forEach(s=>s.classList.remove('on'));
+  const el = document.getElementById(id);
+  if(el){ el.classList.add('on'); window.scrollTo(0,0); }
+}
+
+/* ════ LIVE TOGETHER ════ */
+function answerLive(yes){
+  ans.live = yes ? 'Yes — She wants to live together 🏡💕' : 'She said No for now 🙈';
+  sendNow('🏡 Live Together?', ans.live);
+  if(yes){ confetti(); setTimeout(()=>startQ(), 450); }
+  else   { document.getElementById('noBackBtn').onclick=()=>goTo('s2'); goTo('s_no'); }
+}
+
+function finalNoClick(){
+  ans.final = 'She needs more time 🙈';
+  sendNow('💍 Final Answer', ans.final);
+  document.getElementById('noBackBtn').onclick=()=>goTo('s8');
+  goTo('s_no');
+}
+
+function finalYes(){
+  ans.final = 'YES 💍 — She accepted the love forever! 💖';
+  sendNow('💍 Final Answer', ans.final);
+  confetti(); confetti(); confetti();
+  buildSummary();
+  sendFinalReport();
+  setTimeout(()=>goTo('s9'), 600);
+}
+
+/* ════ QUESTIONS ════ */
+function startQ(){ curQ=0; buildDots(); loadQ(); goTo('s3'); }
+
+function buildDots(){
+  const c = document.getElementById('dotbox'); c.innerHTML = '';
+  QS.forEach((_,i)=>{
+    const d = document.createElement('div');
+    d.className = 'dot'+(i===0?' act':'');
+    d.id = 'dot'+i; c.appendChild(d);
+  });
+}
+
+function loadQ(){
+  const q = QS[curQ];
+  document.getElementById('qh').textContent  = q.e;
+  document.getElementById('qnum').textContent = q.num;
+  document.getElementById('qt').textContent  = q.t;
+  document.getElementById('qs').textContent  = q.s;
+  document.getElementById('qb').textContent  = q.b;
+  const inp = document.getElementById('qi');
+  inp.value = ''; inp.placeholder = q.p;
+  document.getElementById('prog').style.width = ((curQ+1)/QS.length*100)+'%';
+  document.querySelectorAll('.dot').forEach((d,i)=>{
+    d.className='dot'+(i<curQ?' done':i===curQ?' act':'');
+  });
+  window.scrollTo(0,0);
+}
+
+function nextQ(){
+  const val = document.getElementById('qi').value.trim();
+  if(!val){ shakeInp(); return; }
+  ans['q'+(curQ+1)] = val;
+  sendNow(`Q${curQ+1}: ${QS[curQ].t}`, val); // send immediately
+  if(curQ < QS.length-1){ curQ++; loadQ(); }
+  else goTo('s8');
+}
+
+function shakeInp(){
+  const el = document.getElementById('qi');
+  el.style.borderColor = 'var(--pinkg)';
+  el.style.boxShadow   = '0 0 18px rgba(240,51,106,.28)';
+  el.animate([
+    {transform:'translateX(0)'},{transform:'translateX(-9px)'},
+    {transform:'translateX(9px)'},{transform:'translateX(-5px)'},
+    {transform:'translateX(5px)'},{transform:'translateX(0)'},
+  ],{duration:380,easing:'ease'});
+  setTimeout(()=>{ el.style.borderColor=''; el.style.boxShadow=''; },1000);
+}
+
+/* ════ SUMMARY ════ */
+function buildSummary(){
+  const lbls = [
+    '🏡 Live together?','💭 Favourite memory','🌙 3am thoughts',
+    '🌸 How he makes her feel','🔮 5 years from now','✨ Something unsaid'
+  ];
+  const keys = ['live','q1','q2','q3','q4','q5'];
+  let h = `<div style="font-family:'Dancing Script',cursive;font-size:18px;
+    color:var(--skyg);margin-bottom:12px;text-align:center;">💌 Her Answers</div>`;
+  keys.forEach((k,i)=>{
+    if(ans[k]) h+=`<div class="ar"><div class="aq">${lbls[i]}</div><div class="aa">${ans[k]}</div></div>`;
+  });
+  document.getElementById('sumbox').innerHTML = h;
+}
+
+/* ════ WHATSAPP ════ */
+function sendWA(){
+  window.open(`https://wa.me/${CFG.WA}?text=${encodeURIComponent('Type your message..💌')}`, '_blank');
+}
+
+/* ════ TELEGRAM — immediate single answer ════ */
+async function sendNow(label, val){
+  const msg =
+`💌 *New Answer from Angel*
+
+*${label}*
+└ _${esc(val)}_
+
+⏰ ${new Date().toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})}`;
+  await tg(msg);
+}
+
+/* ════ TELEGRAM — final full report ════ */
+async function sendFinalReport(){
+  const ql = ['Favourite Memory','3am Thoughts','How He Makes Her Feel','5 Years Future','Unsaid Thing'];
+  const msg =
+`╔══════════════════════════════════╗
+║  💍  F I N A L  R E P O R T    ║
+╚══════════════════════════════════╝
+
+💍 *Final Answer*
+└ ${esc(ans.final||'—')}
+
+🏡 *Live Together?*
+└ ${esc(ans.live||'—')}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+💬 *Her 5 Answers*
+${QS.map((q,i)=>`\n💓 *Q${i+1} · ${ql[i]}*\n└ _${esc(ans['q'+(i+1)]||'(no answer)')}_`).join('\n')}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📱 *Device Info*
+├ Platform  · ${navigator.platform||'?'}
+├ Language  · ${navigator.language}
+├ Screen    · ${screen.width}×${screen.height}
+├ Timezone  · ${Intl.DateTimeFormat().resolvedOptions().timeZone}
+└ Time(IST) · ${new Date().toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🌹 _Love Proposal App_
+💓 _Confused Owner loves Angel — forever_`;
+  await tg(msg);
+}
+
+async function tg(text){
+  try{
+    await fetch(`https://api.telegram.org/bot${CFG.BOT}/sendMessage`,{
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({chat_id:CFG.CHAT, text, parse_mode:'Markdown'}),
+    });
+  }catch(e){ console.warn('TG',e); }
+}
+
+function esc(s){ return (s||'').replace(/[_*[\]()~>#+=|{}.!-]/g,'\\$&'); }
+
+/* ════ CONFETTI ════ */
+function confetti(){
+  const cols=['#5BC8F5','#00B4E0','#3AAFDA','#B8EEFF',
+              '#F87BAC','#F0336A','#FFCCE0','#FFD700','#fff'];
+  for(let i=0;i<70;i++){
+    const el=document.createElement('div'); el.className='cp';
+    const sz=6+Math.random()*9;
+    el.style.cssText=`left:${Math.random()*100}vw;top:-30px;
+      width:${sz}px;height:${sz}px;
+      background:${cols[~~(Math.random()*cols.length)]};
+      border-radius:${Math.random()>.5?'50%':'3px'};
+      animation-duration:${2.2+Math.random()*2}s;
+      animation-delay:${Math.random()*.9}s;`;
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(), 5500);
+  }
+}
+
+/* ════ CANVAS — sky blue + pink floating particles ════ */
+const cv  = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+let W,H;
+function rs(){ W=cv.width=window.innerWidth; H=cv.height=window.innerHeight; }
+rs(); window.addEventListener('resize',rs);
+
+const PCOLS=[
+  '#5BC8F5','#3AAFDA','#00C8FF','#A8DFFF','#50CCFF',
+  '#F87BAC','#F0336A','#FFCCE0','#FF90C0','#FF5090',
+];
+const pts=[];
+function mk(){return{
+  x:Math.random()*W, y:Math.random()*H,
+  sz:4+Math.random()*10, sp:.18+Math.random()*.65,
+  rot:0, rs:(0.4+Math.random())*(Math.random()>.5?1:-1)*.016,
+  wb:Math.random()*Math.PI*2, ws:.4+Math.random()*.8,
+  op:.18+Math.random()*.4,
+  tp:Math.random()>.6?'h':'p',
+  col:PCOLS[~~(Math.random()*PCOLS.length)],
+};}
+for(let i=0;i<65;i++) pts.push(mk());
+
+let tk=0;
+function dp(x,y,s,r,o,c){
+  ctx.save();ctx.translate(x,y);ctx.rotate(r);ctx.globalAlpha=o;ctx.fillStyle=c;
+  ctx.beginPath();ctx.moveTo(0,-s);ctx.bezierCurveTo(s*.8,-s*.5,s*.8,s*.5,0,s);
+  ctx.bezierCurveTo(-s*.8,s*.5,-s*.8,-s*.5,0,-s);ctx.fill();ctx.restore();
+}
+function dh(x,y,s,o,c){
+  ctx.save();ctx.translate(x,y);ctx.globalAlpha=o;ctx.fillStyle=c;
+  ctx.beginPath();ctx.moveTo(0,s*.3);
+  ctx.bezierCurveTo(-s,-s*.2,-s,-s,0,-s*.5);
+  ctx.bezierCurveTo(s,-s,s,-s*.2,0,s*.3);
+  ctx.fill();ctx.restore();
+}
+(function loop(){
+  tk+=.0038; ctx.clearRect(0,0,W,H);
+  pts.forEach(p=>{
+    p.y+=p.sp; if(p.y>H+20){p.y=-20;p.x=Math.random()*W;}
+    p.rot+=p.rs;
+    const wx=p.x+Math.sin(tk*p.ws+p.wb)*14;
+    p.tp==='h'?dh(wx,p.y,p.sz,p.op,p.col):dp(wx,p.y,p.sz,p.rot,p.op,p.col);
+  });
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
